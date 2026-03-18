@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="UZSmartLock.BlazorWeb/UZSmartLock.BlazorWeb.csproj" />
+  <Project Path="UZSmartLock.ConsoleTests/UZSmartLock.ConsoleTests.csproj" />
+  <Project Path="UZSmartLock.Core/UZSmartLock.Core.csproj" />
+</Solution>

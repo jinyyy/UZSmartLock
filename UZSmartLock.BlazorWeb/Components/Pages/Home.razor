@@ -1,0 +1,63 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using UZSmartLock.Core
+@inject AccessControlService AccessService
+
+<PageTitle>Smart Lock Dashboard</PageTitle>
+
+<div class="container mt-4">
+    <h2>🏢 UZ Smart Lock - Live Test</h2>
+
+    <table class="table table-bordered mt-4">
+        <thead class="table-light">
+            <tr>
+                <th>Schloss ID</th>
+                <th>Akku</th>
+                <th>Standard-Nutzer (RFID/NFC)</th>
+                <th>Admin-Nutzer (Alle Methoden)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var schloss in schloesser)
+            {
+                <tr>
+                    <td><strong>@schloss.Id</strong></td>
+                    <td>@schloss.BatteryLevel% @(schloss.BatteryLevel <= 5 ? "🔴" : "🟢")</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" @onclick="() => TestUnlock(schloss, standardUser)">🔓
+                            Öffnen</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" @onclick="() => TestUnlock(schloss, adminUser)">🛠️
+                                Notöffnung</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (letztesErgebnis != null)
+            {
+                <div class="alert @(letztesErgebnis.IsSuccess ? "alert-success" : "alert-danger")">
+                    @(letztesErgebnis.IsSuccess ? "✅ Tür offen!" : $"❌ Abgelehnt: {letztesErgebnis.ErrorMessage}")
+                </div>
+            }
+        </div>
+
+@code {
+    private List<SmartLock> schloesser = new();
+    private User standardUser = new() { Id = "U1", Role = UserRole.Standard };
+    private User adminUser = new() { Id = "A1", Role = UserRole.Admin };
+    private UnlockResult? letztesErgebnis;
+
+    protected override void OnInitialized()
+    {
+        schloesser.Add(new SmartLock { Id = "Haupteingang", BatteryLevel = 80 });
+        schloesser.Add(new SmartLock { Id = "Serverraum", BatteryLevel = 4 });
+    }
+
+    private void TestUnlock(SmartLock schloss, User nutzer)
+    {
+        letztesErgebnis = AccessService.TryUnlock(schloss, nutzer);
+    }
+}
